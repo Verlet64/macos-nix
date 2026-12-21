@@ -171,6 +171,22 @@
               '';
             };
           }
+          {
+            # Unlike casks/MAS apps, Neovim is a plain nixpkgs package (not
+            # a macOS .app bundle), so Nix itself — not Homebrew — installs
+            # it here. `home.file` manages the actual config files below
+            # (a lazy.nvim setup, same as the old Ansible role shipped),
+            # so editing them means editing this flake, not hand-editing
+            # ~/.config/nvim on the machine.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.neovim ];
+              home.sessionVariables.EDITOR = "nvim";
+
+              home.file.".config/nvim/init.lua".source = ./home/nvim/init.lua;
+              home.file.".config/nvim/lua/plugins/lsp.lua".source =
+                ./home/nvim/lua/plugins/lsp.lua;
+            };
+          }
         ];
       };
     };
