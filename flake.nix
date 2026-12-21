@@ -20,9 +20,30 @@
       url = "github:LnL7/nix-darwin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Homebrew itself still does the actual installing for casks (macOS .app
+    # bundles) and Mac App Store apps — Nix doesn't package those. nix-homebrew
+    # just lets this flake *declare* which casks/taps/apps should be there,
+    # the same way it declares everything else.
+    nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
+
+    # Pinned copies of Homebrew's own "tap" repositories, so installing them
+    # is reproducible too rather than always pulling whatever's newest.
+    homebrew-core = {
+      url = "github:homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:homebrew/homebrew-cask";
+      flake = false;
+    };
+    homebrew-bundle = {
+      url = "github:homebrew/homebrew-bundle";
+      flake = false;
+    };
   };
 
-  outputs = { self, nixpkgs, nix-darwin }:
+  outputs = { self, nixpkgs, nix-darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-bundle }:
     let
       user = "tawhidhannan";
     in
@@ -43,6 +64,9 @@
             nix.enable = false;
 
             users.users.${user}.home = /Users/${user};
+            # The one human account this machine is configured for — some
+            # options (like Homebrew's) need to know which user that is.
+            system.primaryUser = user;
             programs.zsh.enable = true; # the default shell on macOS
 
             # Lets `darwin-version` report which commit built the running
@@ -59,6 +83,36 @@
             # new machine where nothing has activated this config yet.
             environment.systemPath = [ "/run/current-system/sw/bin" ];
           })
+          nix-homebrew.darwinModules.nix-homebrew
+          {
+            nix-homebrew = {
+              inherit user;
+              enable = true;
+              taps = {
+                "homebrew/homebrew-core" = homebrew-core;
+                "homebrew/homebrew-cask" = homebrew-cask;
+                "homebrew/homebrew-bundle" = homebrew-bundle;
+              };
+              # Don't let Homebrew auto-update/retap on its own — only change
+              # when this flake says to.
+              mutableTaps = false;
+              # This Mac already has Homebrew (and some casks) installed by
+              # hand, from before this flake existed. This adopts that
+              # existing install instead of fighting with it.
+              autoMigrate = true;
+            };
+          }
+          {
+            homebrew = {
+              enable = true;
+              # Nothing to install yet (that's the next layer) — leaving
+              # casks/masApps empty here just brings Homebrew itself under
+              # management. Pinned explicitly so that an empty list here
+              # doesn't get read as "uninstall everything not listed" once
+              # the next layer *does* list things.
+              onActivation.cleanup = "none";
+            };
+          }
         ];
       };
     };
