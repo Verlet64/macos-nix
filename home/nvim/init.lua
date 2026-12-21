@@ -1,14 +1,7 @@
--- Bootstrap lazy.nvim
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
-    "git", "clone", "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable",
-    lazypath,
-  })
-end
-vim.opt.rtp:prepend(lazypath)
+-- Plugins (mason.nvim, mason-lspconfig.nvim, nvim-lspconfig) come from
+-- nixpkgs' vimPlugins instead of being fetched at runtime (see flake.nix)
+-- — already on the runtimepath by the time this file runs, so there's no
+-- plugin manager bootstrap here the way lazy.nvim needed one.
 
 vim.g.mapleader = " "
 vim.opt.number = true
@@ -16,7 +9,11 @@ vim.opt.expandtab = true
 vim.opt.shiftwidth = 2
 vim.opt.tabstop = 2
 
-require("lazy").setup("plugins")
+-- lua/plugins/lsp.lua's content is folded in here at build time instead
+-- of being `require()`d (see flake.nix) — the wrapped `nvim` this flake
+-- produces doesn't add ~/.config/nvim/lua to Neovim's module search path
+-- the way a plain install does, so `require("plugins.lsp")` would
+-- silently fail to find it.
 
 -- Native LSP autocomplete (no extra plugin needed on Neovim 0.11+)
 vim.o.completeopt = "menuone,noselect,popup"

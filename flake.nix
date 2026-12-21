@@ -186,17 +186,40 @@
           {
             # Unlike casks/MAS apps, Neovim is a plain nixpkgs package (not
             # a macOS .app bundle), so Nix itself — not Homebrew — installs
-            # it here. `home.file` manages the actual config files below
-            # (a lazy.nvim setup, same as the old Ansible role shipped),
+            # it here. `home.file` manages the actual config files below,
             # so editing them means editing this flake, not hand-editing
             # ~/.config/nvim on the machine.
+            #
+            # Plugins come from nixpkgs' `vimPlugins` (via home-manager's
+            # `programs.neovim`) rather than lazy.nvim fetching them from
+            # GitHub at runtime — that keeps the whole plugin set pinned
+            # by flake.lock like everything else here, instead of
+            # whatever `:Lazy update` happened to pull last.
             home-manager.users.${user} = { pkgs, ... }: {
-              home.packages = [ pkgs.neovim ];
-              home.sessionVariables.EDITOR = "nvim";
-
-              home.file.".config/nvim/init.lua".source = ./home/nvim/init.lua;
-              home.file.".config/nvim/lua/plugins/lsp.lua".source =
-                ./home/nvim/lua/plugins/lsp.lua;
+              programs.neovim = {
+                enable = true;
+                defaultEditor = true;
+                plugins = with pkgs.vimPlugins; [
+                  mason-nvim
+                  mason-lspconfig-nvim
+                  nvim-lspconfig
+                ];
+                # home-manager's own `programs.neovim` already manages
+                # .config/nvim/init.lua once enabled (that's how the
+                # plugins above actually reach Neovim's packpath) — a
+                # plain `home.file` entry for the same path conflicts
+                # with it, so both Lua files' content is read in here
+                # instead, concatenated. (Kept as two separate files in
+                # this repo for readability; `require()`ing lsp.lua from
+                # init.lua at runtime doesn't work, since the wrapped
+                # `nvim` this flake builds doesn't add ~/.config/nvim/lua
+                # to Neovim's module search path the way a plain install
+                # does.)
+                initLua =
+                  (builtins.readFile ./home/nvim/lua/plugins/lsp.lua)
+                  + "\n"
+                  + (builtins.readFile ./home/nvim/init.lua);
+              };
             };
           }
           {

@@ -1,28 +1,17 @@
-return {
-  {
-    "williamboman/mason.nvim",
-    config = true,
-  },
-  {
-    "williamboman/mason-lspconfig.nvim",
-    dependencies = {
-      "williamboman/mason.nvim",
-      "neovim/nvim-lspconfig",
-    },
-    opts = {
-      -- rust_analyzer deliberately isn't listed here: it comes from
-      -- rustup instead (see flake.nix), so it always matches whatever
-      -- toolchain `rustup` has active, rather than a second copy Mason
-      -- would download and manage on its own.
-      ensure_installed = {},
-    },
-    config = function(_, opts)
-      require("mason-lspconfig").setup(opts)
+-- Plain setup calls, not a lazy.nvim plugin spec — the plugins themselves
+-- are installed by Nix (see flake.nix), so there's nothing left for a
+-- plugin manager to fetch or version here.
 
-      vim.lsp.config("rust_analyzer", {
-        cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
-      })
-      vim.lsp.enable("rust_analyzer")
-    end,
-  },
-}
+require("mason").setup()
+
+require("mason-lspconfig").setup({
+  -- rust_analyzer deliberately isn't listed here: it comes from rustup
+  -- instead (see flake.nix), so it always matches whatever toolchain
+  -- rustup has active, rather than a second copy Mason would manage.
+  ensure_installed = {},
+})
+
+vim.lsp.config("rust_analyzer", {
+  cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
+})
+vim.lsp.enable("rust_analyzer")
