@@ -109,7 +109,6 @@
               # here could be read as "uninstall everything not listed."
               onActivation.cleanup = "none";
 
-              casks = [ "alacritty" ];
             };
           }
         ];
