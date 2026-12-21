@@ -251,6 +251,19 @@
               '';
             };
           }
+          {
+            # The Go toolchain itself, reproducibly pinned by this flake
+            # (unlike Rust's rustup, Go has no separate toolchain-switcher
+            # convention to preserve, so there's no reason not to just pin
+            # it directly here).
+            home-manager.users.${user} = { pkgs, config, ... }: {
+              home.packages = [ pkgs.go ];
+
+              # `go install` puts binaries here by default - not on PATH
+              # otherwise.
+              home.sessionPath = [ "${config.home.homeDirectory}/go/bin" ];
+            };
+          }
         ];
       };
     };
