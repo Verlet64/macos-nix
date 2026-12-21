@@ -239,6 +239,8 @@
                   + "\n"
                   + (builtins.readFile ./home/nvim/lua/plugins/dap.lua)
                   + "\n"
+                  + (builtins.readFile ./home/nvim/lua/plugins/treesitter.lua)
+                  + "\n"
                   + (builtins.readFile ./home/nvim/init.lua);
               };
             };
@@ -311,6 +313,21 @@
             # Hetzner Cloud's CLI - plain tool, no editor integration.
             home-manager.users.${user} = { pkgs, ... }: {
               home.packages = [ pkgs.hcloud ];
+            };
+          }
+          {
+            # Treesitter grammars for syntax highlighting - one per
+            # language that already has an LSP server configured above,
+            # plus Lua for editing this config's own Neovim files.
+            home-manager.users.${user} = { pkgs, ... }: {
+              programs.neovim.plugins = [
+                (pkgs.vimPlugins.nvim-treesitter.withPlugins (p: [
+                  p.lua
+                  p.rust
+                  p.go
+                  p.hcl
+                ]))
+              ];
             };
           }
         ];
