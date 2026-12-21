@@ -215,20 +215,29 @@
                   mason-nvim
                   mason-lspconfig-nvim
                   nvim-lspconfig
+                  # Debug Adapter Protocol client, plus a UI for it and a
+                  # Go-specific adapter config (home/nvim/lua/plugins/dap.lua).
+                  # nvim-dap-ui needs nvim-nio as a library dependency.
+                  nvim-dap
+                  nvim-dap-go
+                  nvim-dap-ui
+                  nvim-dap-virtual-text
+                  nvim-nio
                 ];
                 # home-manager's own `programs.neovim` already manages
                 # .config/nvim/init.lua once enabled (that's how the
                 # plugins above actually reach Neovim's packpath) — a
                 # plain `home.file` entry for the same path conflicts
-                # with it, so both Lua files' content is read in here
-                # instead, concatenated. (Kept as two separate files in
-                # this repo for readability; `require()`ing lsp.lua from
-                # init.lua at runtime doesn't work, since the wrapped
-                # `nvim` this flake builds doesn't add ~/.config/nvim/lua
-                # to Neovim's module search path the way a plain install
-                # does.)
+                # with it, so all Lua files' content is read in here
+                # instead, concatenated. (Kept as separate files in this
+                # repo for readability; `require()`ing them from init.lua
+                # at runtime doesn't work, since the wrapped `nvim` this
+                # flake builds doesn't add ~/.config/nvim/lua to Neovim's
+                # module search path the way a plain install does.)
                 initLua =
                   (builtins.readFile ./home/nvim/lua/plugins/lsp.lua)
+                  + "\n"
+                  + (builtins.readFile ./home/nvim/lua/plugins/dap.lua)
                   + "\n"
                   + (builtins.readFile ./home/nvim/init.lua);
               };
@@ -280,6 +289,14 @@
             # linting plugin.
             home-manager.users.${user} = { pkgs, ... }: {
               home.packages = [ pkgs.golangci-lint pkgs.golangci-lint-langserver ];
+            };
+          }
+          {
+            # Delve is Go's debugger; nvim-dap-go (wired in
+            # home/nvim/lua/plugins/dap.lua) drives it over the Debug
+            # Adapter Protocol via `dlv dap`.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.delve ];
             };
           }
         ];
