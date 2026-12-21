@@ -187,6 +187,24 @@
                 ./home/nvim/lua/plugins/lsp.lua;
             };
           }
+          {
+            # Herdr (https://herdr.dev) has no Nix package and installs
+            # itself via its own curl|sh script - same as the old Ansible
+            # role, and for the same reason this can be fully automated
+            # rather than just a documented manual step (unlike the Nix
+            # bootstrap in ../macos-devel): the installer is entirely
+            # user-scoped under ~/.local and ~/Applications, needs no
+            # sudo, and verifies its own download against a published
+            # checksum before running anything.
+            home-manager.users.${user} = { pkgs, lib, ... }: {
+              home.activation.herdr = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+                if [[ ! -e "$HOME/.local/bin/herdr-app" ]]; then
+                  run $DRY_RUN_CMD ${pkgs.bash}/bin/bash -c \
+                    'curl -fsSL https://releases.herdr.dev/app/install.sh | sh'
+                fi
+              '';
+            };
+          }
         ];
       };
     };
