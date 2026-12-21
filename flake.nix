@@ -158,16 +158,28 @@
             # switch toolchains/targets on demand, which a toolchain
             # pinned directly by this flake couldn't do without an edit
             # and a rebuild each time.
-            home-manager.users.${user} = { pkgs, lib, ... }: {
+            home-manager.users.${user} = { pkgs, lib, config, ... }: {
               home.packages = [ pkgs.rustup ];
+
+              # rustup installs toolchain binaries (rustc, cargo, and the
+              # components below, including rust-analyzer) under here —
+              # not on PATH by default, so the shell and Neovim's LSP
+              # config (home/nvim/lua/plugins/lsp.lua) both need it added
+              # explicitly.
+              home.sessionPath = [ "${config.home.homeDirectory}/.cargo/bin" ];
 
               # `rustup toolchain install`/`component add` are themselves
               # idempotent (a no-op if already done), so this is safe to
               # run on every activation rather than needing its own
               # existence check first.
+              #
+              # rust-analyzer is a component here rather than Mason's or
+              # nixpkgs' own copy, so it always matches whatever toolchain
+              # rustup has active — the same reasoning as leaving the
+              # toolchain itself up to rustup instead of pinning it here.
               home.activation.rustupStable = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
                 run $DRY_RUN_CMD ${pkgs.rustup}/bin/rustup toolchain install stable --no-self-update
-                run $DRY_RUN_CMD ${pkgs.rustup}/bin/rustup component add rustfmt clippy rust-src --toolchain stable
+                run $DRY_RUN_CMD ${pkgs.rustup}/bin/rustup component add rustfmt clippy rust-src rust-analyzer --toolchain stable
               '';
             };
           }
