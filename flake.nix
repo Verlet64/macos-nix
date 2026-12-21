@@ -307,6 +307,12 @@
               home.packages = [ pkgs.opentofu pkgs.tofu-ls ];
             };
           }
+          {
+            # Hetzner Cloud's CLI - plain tool, no editor integration.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.hcloud ];
+            };
+          }
         ];
       };
     };
