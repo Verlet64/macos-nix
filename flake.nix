@@ -199,6 +199,13 @@
               programs.neovim = {
                 enable = true;
                 defaultEditor = true;
+                # Nothing here needs the Ruby or Python3 plugin hosts
+                # (mason.nvim/mason-lspconfig.nvim/nvim-lspconfig are all
+                # pure Lua) — set explicitly to silence home-manager's
+                # "using the legacy default" warning rather than relying
+                # on home.stateVersion's implicit, soon-to-change default.
+                withRuby = false;
+                withPython3 = false;
                 plugins = with pkgs.vimPlugins; [
                   mason-nvim
                   mason-lspconfig-nvim
