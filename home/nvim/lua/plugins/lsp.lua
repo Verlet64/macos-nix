@@ -23,3 +23,6 @@ vim.lsp.enable("gopls")
 -- golangci-lint-langserver likewise comes from Nix and is on PATH -
 -- surfaces golangci-lint's findings as ordinary LSP diagnostics.
 vim.lsp.enable("golangci_lint_ls")
+
+-- opentofu-ls (OpenTofu's own language server) comes from Nix too.
+vim.lsp.enable("tofu_ls")
