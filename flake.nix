@@ -330,6 +330,12 @@
               ];
             };
           }
+          {
+            # AWS's CLI - plain tool, no editor integration.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.awscli2 ];
+            };
+          }
         ];
       };
     };
