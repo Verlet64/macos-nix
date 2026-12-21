@@ -144,6 +144,12 @@
             # keeping a separate copy of everything it installs.
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            # Files like ~/.config/nvim/init.lua already existed on this
+            # Mac before home-manager ever managed them. Rather than
+            # refusing to switch (the default) or silently overwriting
+            # them, move any such pre-existing, non-symlink file aside
+            # with this suffix the first time home-manager takes it over.
+            home-manager.backupFileExtension = "backup";
             home-manager.users.${user} = {
               # Required by home-manager itself, same idea as nix-darwin's
               # own stateVersion above — a compatibility marker, not a
@@ -199,6 +205,13 @@
               programs.neovim = {
                 enable = true;
                 defaultEditor = true;
+                # Nothing here needs the Ruby or Python3 plugin hosts
+                # (mason.nvim/mason-lspconfig.nvim/nvim-lspconfig are all
+                # pure Lua) — set explicitly to silence home-manager's
+                # "using the legacy default" warning rather than relying
+                # on home.stateVersion's implicit, soon-to-change default.
+                withRuby = false;
+                withPython3 = false;
                 plugins = with pkgs.vimPlugins; [
                   mason-nvim
                   mason-lspconfig-nvim
