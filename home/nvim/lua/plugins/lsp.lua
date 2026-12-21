@@ -19,3 +19,7 @@ vim.lsp.enable("rust_analyzer")
 -- gopls comes from Nix (see flake.nix) and is on PATH already, so the
 -- default lspconfig command (just "gopls") is all this needs.
 vim.lsp.enable("gopls")
+
+-- golangci-lint-langserver likewise comes from Nix and is on PATH -
+-- surfaces golangci-lint's findings as ordinary LSP diagnostics.
+vim.lsp.enable("golangci_lint_ls")
