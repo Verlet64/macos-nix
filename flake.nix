@@ -105,12 +105,11 @@
           {
             homebrew = {
               enable = true;
-              # Nothing to install yet (that's the next layer) — leaving
-              # casks/masApps empty here just brings Homebrew itself under
-              # management. Pinned explicitly so that an empty list here
-              # doesn't get read as "uninstall everything not listed" once
-              # the next layer *does* list things.
+              # Pinned explicitly: without this, an empty/short cask list
+              # here could be read as "uninstall everything not listed."
               onActivation.cleanup = "none";
+
+              casks = [ "alacritty" ];
             };
           }
         ];
