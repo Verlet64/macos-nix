@@ -41,9 +41,18 @@
       url = "github:homebrew/homebrew-bundle";
       flake = false;
     };
+
+    # home-manager manages things *inside* a user's home directory
+    # (dotfiles, app configs) the way nix-darwin manages the system as a
+    # whole. Needed from here on for anything that ships its own config
+    # files (like Neovim's) rather than just installing a binary.
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, nix-darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-bundle }:
+  outputs = { self, nixpkgs, nix-darwin, nix-homebrew, homebrew-core, homebrew-cask, homebrew-bundle, home-manager }:
     let
       user = "tawhidhannan";
     in
@@ -126,6 +135,20 @@
                 "1Password for Safari" = 1569813296;
                 "Pages" = 361309726;
               };
+            };
+          }
+          home-manager.darwinModules.home-manager
+          {
+            # `useGlobalPkgs`/`useUserPackages` keep home-manager sharing
+            # nix-darwin's own package set and generations, instead of
+            # keeping a separate copy of everything it installs.
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+            home-manager.users.${user} = {
+              # Required by home-manager itself, same idea as nix-darwin's
+              # own stateVersion above — a compatibility marker, not a
+              # version number to bump casually.
+              home.stateVersion = "24.05";
             };
           }
         ];
