@@ -151,6 +151,26 @@
               home.stateVersion = "24.05";
             };
           }
+          {
+            # Nix packages `rustup` itself (reproducibly), but deliberately
+            # leaves it in charge of the actual Rust toolchain — same as
+            # the old Ansible role, and for the same reason: `rustup` can
+            # switch toolchains/targets on demand, which a toolchain
+            # pinned directly by this flake couldn't do without an edit
+            # and a rebuild each time.
+            home-manager.users.${user} = { pkgs, lib, ... }: {
+              home.packages = [ pkgs.rustup ];
+
+              # `rustup toolchain install`/`component add` are themselves
+              # idempotent (a no-op if already done), so this is safe to
+              # run on every activation rather than needing its own
+              # existence check first.
+              home.activation.rustupStable = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+                run $DRY_RUN_CMD ${pkgs.rustup}/bin/rustup toolchain install stable --no-self-update
+                run $DRY_RUN_CMD ${pkgs.rustup}/bin/rustup component add rustfmt clippy rust-src --toolchain stable
+              '';
+            };
+          }
         ];
       };
     };
