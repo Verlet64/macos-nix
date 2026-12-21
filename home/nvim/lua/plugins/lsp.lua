@@ -15,3 +15,7 @@ vim.lsp.config("rust_analyzer", {
   cmd = { vim.fn.expand("~/.cargo/bin/rust-analyzer") },
 })
 vim.lsp.enable("rust_analyzer")
+
+-- gopls comes from Nix (see flake.nix) and is on PATH already, so the
+-- default lspconfig command (just "gopls") is all this needs.
+vim.lsp.enable("gopls")
