@@ -111,6 +111,8 @@
               # doesn't get read as "uninstall everything not listed" once
               # the next layer *does* list things.
               onActivation.cleanup = "none";
+
+              casks = [ "podman-desktop" ];
             };
           }
         ];
