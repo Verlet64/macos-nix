@@ -264,6 +264,14 @@
               home.sessionPath = [ "${config.home.homeDirectory}/go/bin" ];
             };
           }
+          {
+            # gopls is the official Go language server; Neovim's LSP
+            # config (home/nvim/lua/plugins/lsp.lua) enables it directly,
+            # the same way as rust_analyzer, rather than through Mason.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.gopls ];
+            };
+          }
         ];
       };
     };
