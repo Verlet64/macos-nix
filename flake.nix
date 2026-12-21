@@ -272,6 +272,16 @@
               home.packages = [ pkgs.gopls ];
             };
           }
+          {
+            # golangci-lint is the linter CLI itself; golangci-lint-langserver
+            # wraps it so its findings show up as ordinary LSP diagnostics
+            # (nvim-lspconfig's "golangci_lint_ls"), the same architecture
+            # as every other LSP server here rather than a separate
+            # linting plugin.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.golangci-lint pkgs.golangci-lint-langserver ];
+            };
+          }
         ];
       };
     };
