@@ -299,6 +299,14 @@
               home.packages = [ pkgs.delve ];
             };
           }
+          {
+            # OpenTofu itself, plus its language server (tofu-ls, the
+            # "tofu_ls" config in nvim-lspconfig) wired the same way as
+            # gopls/rust_analyzer.
+            home-manager.users.${user} = { pkgs, ... }: {
+              home.packages = [ pkgs.opentofu pkgs.tofu-ls ];
+            };
+          }
         ];
       };
     };
