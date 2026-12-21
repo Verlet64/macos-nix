@@ -159,9 +159,8 @@
           }
           {
             # Nix packages `rustup` itself (reproducibly), but deliberately
-            # leaves it in charge of the actual Rust toolchain — same as
-            # the old Ansible role, and for the same reason: `rustup` can
-            # switch toolchains/targets on demand, which a toolchain
+            # leaves it in charge of the actual Rust toolchain: `rustup`
+            # can switch toolchains/targets on demand, which a toolchain
             # pinned directly by this flake couldn't do without an edit
             # and a rebuild each time.
             home-manager.users.${user} = { pkgs, lib, config, ... }: {
@@ -237,13 +236,12 @@
           }
           {
             # Herdr (https://herdr.dev) has no Nix package and installs
-            # itself via its own curl|sh script - same as the old Ansible
-            # role, and for the same reason this can be fully automated
-            # rather than just a documented manual step (unlike the Nix
-            # bootstrap in ../macos-devel): the installer is entirely
-            # user-scoped under ~/.local and ~/Applications, needs no
-            # sudo, and verifies its own download against a published
-            # checksum before running anything.
+            # itself via its own curl|sh script. This can be fully
+            # automated (unlike the Nix bootstrap in ../macos-devel)
+            # because the installer is entirely user-scoped under
+            # ~/.local and ~/Applications, needs no sudo, and verifies
+            # its own download against a published checksum before
+            # running anything.
             home-manager.users.${user} = { pkgs, lib, ... }: {
               home.activation.herdr = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
                 if [[ ! -e "$HOME/.local/bin/herdr-app" ]]; then
