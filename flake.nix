@@ -124,6 +124,7 @@
 
               masApps = {
                 "1Password for Safari" = 1569813296;
+                "Pages" = 361309726;
               };
             };
           }
