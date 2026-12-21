@@ -54,7 +54,7 @@
           ({ pkgs, ... }: {
             # The bare minimum every other layer in this flake assumes is
             # already there.
-            environment.systemPackages = with pkgs; [ vim git ];
+            environment.systemPackages = with pkgs; [ vim git gh ];
             environment.variables.EDITOR = "nvim";
 
             # Nix itself is already installed and managed by the Determinate
