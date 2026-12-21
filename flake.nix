@@ -112,6 +112,14 @@
               # the next layer *does* list things.
               onActivation.cleanup = "none";
 
+              # `mas` is the CLI that actually drives Mac App Store installs
+              # (used below the next couple of layers). Declaring it here
+              # rather than relying on `brew bundle` to auto-install it keeps
+              # the version pinned and known-good: an old `mas` silently
+              # fails to install free apps on current macOS (it's missing a
+              # command newer Homebrew expects it to have).
+              brews = [ "mas" ];
+
               casks = [ "podman-desktop" ];
             };
           }
