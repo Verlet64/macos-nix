@@ -27,5 +27,6 @@ else
   nix run nix-darwin -- switch --flake "$(pwd)#Tawhids-MacBook-Pro" --impure
 fi
 
-echo "switch: done. Current generation:"
-darwin-rebuild --list-generations | tail -3
+echo "switch: done."
+echo "switch: /run/current-system -> $(readlink /run/current-system)"
+echo "switch: open a new terminal (or re-source nix-daemon.sh) to get darwin-rebuild on PATH here."
