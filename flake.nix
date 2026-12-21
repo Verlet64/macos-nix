@@ -144,6 +144,12 @@
             # keeping a separate copy of everything it installs.
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
+            # Files like ~/.config/nvim/init.lua already existed on this
+            # Mac before home-manager ever managed them. Rather than
+            # refusing to switch (the default) or silently overwriting
+            # them, move any such pre-existing, non-symlink file aside
+            # with this suffix the first time home-manager takes it over.
+            home-manager.backupFileExtension = "backup";
             home-manager.users.${user} = {
               # Required by home-manager itself, same idea as nix-darwin's
               # own stateVersion above — a compatibility marker, not a
